@@ -1,0 +1,208 @@
+@model IEnumerable<quanlisanpham.Models.SanPham>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+    var vaiTro = Context.Session.GetString("VaiTro"); // "Admin" hoặc "KhachHang"
+}
+
+<style>
+    .clay-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .clay-card {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-radius: 32px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-clay-card);
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .clay-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 
+            24px 24px 48px rgba(160, 150, 180, 0.25),
+            -12px -12px 28px rgba(255, 255, 255, 1),
+            inset 6px 6px 12px rgba(139, 92, 246, 0.03),
+            inset -6px -6px 12px rgba(255, 255, 255, 1);
+    }
+
+    .clay-img-wrapper {
+        border-radius: 24px;
+        overflow: hidden;
+        background: white;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        aspect-ratio: 4/3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-clay-pressed); 
+    }
+
+    .clay-img-wrapper img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: transform 0.5s ease;
+    }
+
+    .clay-card:hover .clay-img-wrapper img {
+        transform: scale(1.08);
+    }
+
+    .clay-price {
+        color: var(--clay-primary);
+        font-family: 'Nunito', sans-serif;
+        font-weight: 900;
+        font-size: 1.5rem;
+    }
+
+    .clay-pill {
+        background: #EFEBF5;
+        color: var(--clay-muted);
+        border-radius: 16px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        display: inline-block;
+        box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05), inset -2px -2px 5px rgba(255,255,255,1);
+    }
+
+    .clay-btn-sm {
+        border-radius: 16px;
+        padding: 0.5rem 1rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        position: relative;
+        z-index: 2; 
+    }
+
+    /* Nút Chi tiết - dành cho tất cả */
+    .clay-btn-detail {
+        background: white;
+        color: var(--clay-primary);
+        box-shadow: 4px 4px 8px rgba(139, 92, 246, 0.15), -4px -4px 8px rgba(255,255,255,0.8);
+    }
+    .clay-btn-detail:hover { background: var(--clay-primary); color: white; transform: translateY(-2px); }
+
+    /* Nút Mua / Thêm giỏ hàng - dành cho khách hàng */
+    .clay-btn-buy {
+        background: white;
+        color: #DB2777;
+        box-shadow: 4px 4px 8px rgba(219, 39, 119, 0.15), -4px -4px 8px rgba(255,255,255,0.8);
+    }
+    .clay-btn-buy:hover { background: #DB2777; color: white; transform: translateY(-2px); }
+
+    /* Nút Sửa - chỉ Admin */
+    .clay-btn-edit {
+        background: white;
+        color: #D97706;
+        box-shadow: 4px 4px 8px rgba(217,119,6,0.15), -4px -4px 8px rgba(255,255,255,0.8);
+    }
+    .clay-btn-edit:hover { background: #D97706; color: white; transform: translateY(-2px); }
+
+    /* Nút Xóa - chỉ Admin */
+    .clay-btn-delete {
+        background: white;
+        color: #DC2626;
+        box-shadow: 4px 4px 8px rgba(220, 38, 38, 0.15), -4px -4px 8px rgba(255,255,255,0.8);
+    }
+    .clay-btn-delete:hover { background: #DC2626; color: white; transform: translateY(-2px); }
+</style>
+
+<!-- Header: Admin thấy nút Thêm Mới, Khách hàng thì không -->
+<div class="clay-page-header">
+    <h1 class="clay-heading m-0">Sản phẩm</h1>
+    @if (vaiTro == "Admin")
+    {
+        <a asp-action="Create" class="clay-btn-primary text-decoration-none">
+            + Thêm Mới
+        </a>
+    }
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="clay-card position-relative group">
+
+                <a asp-action="Details" asp-route-id="@item.MaSp" class="stretched-link"></a>
+
+                <!-- Ảnh -->
+                <div class="clay-img-wrapper">
+                    <img src="@item.HinhAnh" alt="@item.TenSp" 
+                         onerror="this.src='/images/placeholder.png';" />
+                </div>
+
+                <!-- Thông tin -->
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">
+                        @item.TenSp
+                    </h3>
+
+                    <div class="clay-price mb-3">
+                        @String.Format("{0:N0}", item.GiaBan) VNĐ
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @if (!string.IsNullOrEmpty(item.Ram))
+                        {
+                            <span class="clay-pill">RAM: @item.Ram</span>
+                        }
+                        @if (!string.IsNullOrEmpty(item.OCung))
+                        {
+                            <span class="clay-pill">@item.OCung</span>
+                        }
+                        @if (!string.IsNullOrEmpty(item.Cpu))
+                        {
+                            <span class="clay-pill">@item.Cpu</span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Footer Card -->
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: @item.SoLuongTon</span>
+
+                    <div class="d-flex gap-2">
+
+                        @if (vaiTro == "Admin")
+                        {
+                            <!-- Admin: Chi tiết + Sửa + Xóa -->
+                            <a asp-action="Details" asp-route-id="@item.MaSp" 
+                               class="clay-btn-sm clay-btn-detail">Chi tiết</a>
+                            <a asp-action="Edit" asp-route-id="@item.MaSp" 
+                               class="clay-btn-sm clay-btn-edit">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@item.MaSp" 
+                               class="clay-btn-sm clay-btn-delete">Xóa</a>
+                        }
+                        else
+                        {
+                            <!-- Khách hàng: Chi tiết + Thêm giỏ hàng -->
+                            <a asp-action="Details" asp-route-id="@item.MaSp" 
+                               class="clay-btn-sm clay-btn-detail">Chi tiết</a>
+                            <a asp-action="ThemVaoGio" asp-route-id="@item.MaSp" 
+                               class="clay-btn-sm clay-btn-buy">🛒 Thêm giỏ</a>
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+</div>

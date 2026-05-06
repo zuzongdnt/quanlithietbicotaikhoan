@@ -1,0 +1,436 @@
+﻿@using quanlisanpham.Models
+@inject QuanLyThietBiContext _context
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Zuzong Store</title>
+    <script type="importmap"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/quanlisanpham.styles.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            /* Colors */
+            --clay-bg: #F4F1FA;
+            --clay-text: #332F3A;
+            --clay-muted: #635F69;
+            --clay-primary: #7C3AED;
+            --clay-primary-light: #A78BFA;
+            
+            /* High-Fidelity Shadow Stacks */
+            --shadow-clay-surface: 30px 30px 60px #cdc6d9, -30px -30px 60px #ffffff, inset 10px 10px 20px rgba(139, 92, 246, 0.05), inset -10px -10px 20px rgba(255, 255, 255, 0.8);
+            --shadow-clay-card: 16px 16px 32px rgba(160, 150, 180, 0.2), -10px -10px 24px rgba(255, 255, 255, 0.9), inset 6px 6px 12px rgba(139, 92, 246, 0.03), inset -6px -6px 12px rgba(255, 255, 255, 1);
+            --shadow-clay-btn: 12px 12px 24px rgba(139, 92, 246, 0.3), -8px -8px 16px rgba(255, 255, 255, 0.4), inset 4px 4px 8px rgba(255, 255, 255, 0.4), inset -4px -4px 8px rgba(0, 0, 0, 0.1);
+            --shadow-clay-btn-hover: 16px 16px 32px rgba(139, 92, 246, 0.4), -10px -10px 20px rgba(255, 255, 255, 0.6), inset 4px 4px 8px rgba(255, 255, 255, 0.5), inset -4px -4px 8px rgba(0, 0, 0, 0.1);
+            --shadow-clay-pressed: inset 10px 10px 20px #d9d4e3, inset -10px -10px 20px #ffffff;
+        }
+
+        /* Base Environment */
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--clay-bg);
+            color: var(--clay-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, h5, h6, .clay-heading {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        /* Ambient Background Blobs */
+        .clay-env { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+        .clay-blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.15; }
+        .blob-1 { background: #8B5CF6; width: 60vh; height: 60vh; top: -10%; left: -10%; animation: clay-float 8s ease-in-out infinite; }
+        .blob-2 { background: #0EA5E9; width: 50vh; height: 50vh; top: 40%; right: -10%; animation: clay-float-alt 12s ease-in-out infinite; }
+        .blob-3 { background: #DB2777; width: 40vh; height: 40vh; bottom: -5%; left: 20%; animation: clay-float 10s ease-in-out infinite reverse; }
+
+        /* Clay Navigation Bar */
+        .clay-navbar {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 32px;
+            box-shadow: var(--shadow-clay-card);
+            padding: 0.75rem 1.5rem;
+            margin-top: 1.5rem;
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        
+        .navbar-brand { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--clay-text) !important; }
+        .nav-link { font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--clay-muted) !important; transition: all 0.2s; border-radius: 16px; padding: 0.5rem 1rem !important; }
+        .nav-link:hover, .nav-link.active { background: rgba(124, 58, 237, 0.08); color: var(--clay-primary) !important; }
+
+        /* Search Bar */
+        .clay-search-bar {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 0.5rem 1.2rem;
+            box-shadow: inset 4px 4px 8px rgba(160, 150, 180, 0.1), inset -4px -4px 8px rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .clay-search-bar:focus-within {
+            background: #ffffff;
+            border-color: var(--clay-primary-light);
+            box-shadow: inset 4px 4px 8px rgba(139, 92, 246, 0.05), inset -4px -4px 8px rgba(255, 255, 255, 1), 0 0 0 4px rgba(124, 58, 237, 0.1);
+        }
+
+        .clay-search-input {
+            border: none;
+            background: transparent;
+            color: var(--clay-text);
+            font-weight: 500;
+            width: 100%;
+        }
+        
+        .clay-search-input:focus {
+            outline: none;
+        }
+
+        /* Primary Clay Button */
+        .clay-btn-primary {
+            background: linear-gradient(135deg, var(--clay-primary-light), var(--clay-primary));
+            color: white !important;
+            border-radius: 20px;
+            padding: 0.75rem 1.5rem !important;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            box-shadow: var(--shadow-clay-btn);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .clay-btn-primary:hover { transform: translateY(-4px); box-shadow: var(--shadow-clay-btn-hover); color: white !important; }
+        .clay-btn-primary:active { transform: scale(0.92); box-shadow: var(--shadow-clay-pressed); transition: all 0.1s; }
+
+        /* Nút Giỏ Hàng (Cart Button) */
+        .clay-btn-cart {
+            background: white;
+            color: var(--clay-primary) !important;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem !important;
+            box-shadow: var(--shadow-clay-btn);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .clay-btn-cart:hover { transform: translateY(-4px); box-shadow: var(--shadow-clay-btn-hover); color: var(--clay-primary) !important; }
+        .clay-btn-cart:active { transform: scale(0.92); box-shadow: var(--shadow-clay-pressed); transition: all 0.1s; }
+
+        /* Clay Dropdown Menus */
+        .clay-dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: none;
+            border-radius: 24px;
+            box-shadow: var(--shadow-clay-card);
+            padding: 1rem;
+            min-width: 220px;
+            margin-top: 0.5rem !important;
+            animation: float-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .clay-dropdown-menu .dropdown-item {
+            border-radius: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            color: var(--clay-muted);
+            padding: 0.6rem 1rem;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s;
+        }
+        .clay-dropdown-menu .dropdown-item:last-child { margin-bottom: 0; }
+        .clay-dropdown-menu .dropdown-item:hover { background: rgba(124, 58, 237, 0.08); color: var(--clay-primary); transform: translateX(4px); }
+
+        /* Animations */
+        @@keyframes float-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @@keyframes clay-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(2deg); } }
+        @@keyframes clay-float-alt { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px) rotate(-3deg); } }
+
+        /* Professional Clay Footer */
+        .clay-footer-wrapper {
+            margin-top: auto; 
+            padding: 2rem 0;
+        }
+        .clay-footer-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 40px;
+            box-shadow: var(--shadow-clay-card);
+            padding: 3rem 2rem 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+        }
+        .footer-heading { color: var(--clay-text); font-size: 1.25rem; margin-bottom: 1.25rem; }
+        .footer-text { color: var(--clay-muted); font-weight: 500; line-height: 1.6; }
+        
+        .social-orb {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: white; color: var(--clay-primary);
+            box-shadow: var(--shadow-clay-btn);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-decoration: none; font-size: 1.2rem;
+        }
+        .social-orb:hover { transform: translateY(-4px) scale(1.1); box-shadow: var(--shadow-clay-btn-hover); color: white; background: var(--clay-primary); }
+
+        /* Giao diện nút Back to top toàn cục */
+        .clay-back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--clay-primary-light), var(--clay-primary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-clay-btn);
+            border: none;
+            cursor: pointer;
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: translateY(20px);
+        }
+        .clay-back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .clay-back-to-top:hover { transform: translateY(-4px); box-shadow: var(--shadow-clay-btn-hover); color: white; }
+        .clay-back-to-top:active { transform: scale(0.92); box-shadow: var(--shadow-clay-pressed); }
+
+    </style>
+</head>
+<body>
+    <div class="clay-env">
+        <div class="clay-blob blob-1"></div>
+        <div class="clay-blob blob-2"></div>
+        <div class="clay-blob blob-3"></div>
+    </div>
+
+    <header class="sticky-top" style="z-index: 1050;">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg clay-navbar mb-4">
+                <div class="container-fluid">
+                    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Zuzong Store</a>
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
+                        
+                        <ul class="navbar-nav ms-lg-4 gap-2">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="productDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Sản phẩm
+                                </a>
+                                <ul class="dropdown-menu clay-dropdown-menu" aria-labelledby="productDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="SanPham" asp-action="Index">Tất cả</a>
+                                    </li>
+                                    @foreach (var loai in _context.LoaiLaptops.ToList())
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="SanPham"
+                                               asp-action="Index"
+                                               asp-route-maLoai="@loai.MaLoai">
+                                                @loai.TenLoai
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <form class="d-flex mx-auto my-2 my-lg-0 w-100 justify-content-center" asp-controller="SanPham" asp-action="TimKiem" method="get">
+                            <div class="clay-search-bar d-flex align-items-center">
+                                <i class="bi bi-search me-2 text-muted"></i>
+                                <input class="clay-search-input" type="search" name="query" placeholder="Bạn muốn mua gì hôm nay?" aria-label="Search">
+                            </div>
+                        </form>
+
+                        <ul class="navbar-nav align-items-center gap-3">
+    <li class="nav-item">
+        <a class="nav-link clay-btn-cart fw-bold" href="#" title="Giỏ hàng">
+            <i class="bi bi-cart3 fs-5 me-2"></i>
+            <span class="d-none d-md-inline me-2">Giỏ hàng</span>
+            <span class="badge rounded-circle text-white d-flex align-items-center justify-content-center"
+                  style="background: var(--clay-primary); width: 22px; height: 22px; font-size: 0.75rem;">0</span>
+        </a>
+    </li>
+
+    @{
+        var sessionUser = Context.Session.GetString("TenDangNhap");
+        var sessionVaiTro = Context.Session.GetString("VaiTro");
+    }
+
+    @if (sessionUser != null)
+    {
+        <!-- ✅ Hiển thị tên tài khoản -->
+        <li class="nav-item d-flex align-items-center">
+            <span class="fw-bold" style="color: var(--clay-primary); font-family: 'Nunito', sans-serif;">
+                <i class="bi bi-person-circle me-1"></i>@sessionUser
+            </span>
+        </li>
+
+        @if (sessionVaiTro == "Admin")
+        {
+            <li class="nav-item dropdown">
+                <a class="nav-link clay-btn-primary dropdown-toggle" href="#"
+                   id="accountDropdown" role="button" data-bs-toggle="dropdown">
+                    Quản lý
+                </a>
+                <ul class="dropdown-menu clay-dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="Index">Quản lý tài khoản</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item text-danger fw-bold" asp-controller="Account" asp-action="Logout">
+                            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        }
+        else
+        {
+            <!-- ✅ KhachHang: chỉ hiện nút Đăng xuất -->
+            <li class="nav-item">
+                <a class="nav-link clay-btn-primary" asp-controller="Account" asp-action="Logout">
+                    <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                </a>
+            </li>
+        }
+    }
+    else
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link clay-btn-primary dropdown-toggle" href="#"
+               id="accountDropdown" role="button" data-bs-toggle="dropdown">
+                Tài khoản
+            </a>
+            <ul class="dropdown-menu clay-dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" asp-controller="Account" asp-action="Login">Đăng nhập</a></li>
+                <li><a class="dropdown-item" asp-controller="TaiKhoan" asp-action="Create">Đăng ký</a></li>
+            </ul>
+        </li>
+    }
+</ul>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-5 position-relative z-1">
+            @RenderBody()
+        </main>
+    </div>
+
+    <div class="clay-footer-wrapper">
+        <div class="container">
+            <footer class="clay-footer-card">
+                <div class="row gy-4">
+                    <div class="col-lg-5 pe-lg-5">
+                        <h3 class="clay-heading mb-3 fs-4 text-dark">Zuzong Store</h3>
+                        <p class="footer-text mb-4">
+                            Hệ thống cung cấp thiết bị điện tử, laptop và phụ kiện công nghệ chất lượng cao. Mang đến trải nghiệm mua sắm mượt mà và an tâm tuyệt đối.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <a href="#" class="social-orb" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                            <a href="#" class="social-orb" aria-label="Tiktok"><i class="bi bi-tiktok"></i></a>
+                            <a href="#" class="social-orb" aria-label="Google"><i class="bi bi-google"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <h4 class="clay-heading footer-heading">Liên Hệ</h4>
+                        <ul class="list-unstyled footer-text">
+                            <li class="mb-3 d-flex align-items-start gap-2">
+                                <i class="bi bi-geo-alt-fill text-primary mt-1"></i>
+                                <span>Nam Cần Thơ University<br/>Khu dân cư DHTIN07, Cần Thơ</span>
+                            </li>
+                            <li class="mb-3 d-flex align-items-center gap-2">
+                                <i class="bi bi-envelope-fill text-primary"></i>
+                                <a href="mailto:zuzong68@gmail.com" class="text-decoration-none footer-text hover-primary">zuzong68@gmail.com</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <h4 class="clay-heading footer-heading">Khám Phá</h4>
+                        <ul class="list-unstyled footer-text">
+                            <li class="mb-2"><a asp-controller="Home" asp-action="Index" class="text-decoration-none footer-text">Trang chủ</a></li>
+                            <li class="mb-2"><a asp-controller="SanPham" asp-action="Index" class="text-decoration-none footer-text">Sản phẩm</a></li>
+                            <li class="mb-2"><a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none footer-text">Chính sách bảo mật</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 pt-4 border-top border-light footer-text small">
+                    &copy; 2026 Zuzong Store. All rights reserved.
+                </div>
+            </footer>
+        </div>
+    </div>
+    
+    <button id="globalBackToTop" class="clay-back-to-top" aria-label="Lên đầu trang">
+        <i class="bi bi-arrow-up-short" style="font-size: 2rem;"></i>
+    </button>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var backToTopBtn = document.getElementById("globalBackToTop");
+
+            window.addEventListener("scroll", function() {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add("show");
+                } else {
+                    backToTopBtn.classList.remove("show");
+                }
+            });
+
+            backToTopBtn.addEventListener("click", function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

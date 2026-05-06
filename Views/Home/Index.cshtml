@@ -1,0 +1,285 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ Zuzong Store";
+}
+
+<style>
+    /* Hero Banner mang phong cách Clay */
+    .clay-hero {
+        background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.4));
+        backdrop-filter: blur(24px);
+        border-radius: 48px;
+        padding: 4rem 2rem;
+        box-shadow: var(--shadow-clay-card);
+        border: 2px solid rgba(255, 255, 255, 0.6);
+        text-align: center;
+        margin-bottom: 4rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .clay-hero h1 {
+        font-family: 'Nunito', sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        color: var(--clay-text);
+        margin-bottom: 1rem;
+    }
+
+    .clay-hero p {
+        color: var(--clay-muted);
+        font-size: 1.25rem;
+        max-width: 600px;
+        margin: 0 auto 2rem;
+    }
+
+    /* Tiêu đề của từng mục (Gaming, Văn phòng) */
+    .section-title-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(139, 92, 246, 0.1);
+    }
+
+    .section-title {
+        font-family: 'Nunito', sans-serif;
+        font-weight: 900;
+        font-size: 2rem;
+        color: var(--clay-text);
+        margin: 0;
+    }
+
+    .view-all-link {
+        font-family: 'Nunito', sans-serif;
+        font-weight: 700;
+        color: var(--clay-primary);
+        text-decoration: none;
+        background: rgba(124, 58, 237, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 16px;
+        transition: all 0.2s;
+    }
+
+    .view-all-link:hover {
+        background: var(--clay-primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Tái sử dụng Style Card từ trang Sản Phẩm */
+    .clay-card {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(24px);
+        border-radius: 32px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-clay-card);
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .clay-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 24px 24px 48px rgba(160, 150, 180, 0.25), -12px -12px 28px rgba(255, 255, 255, 1), inset 6px 6px 12px rgba(139, 92, 246, 0.03), inset -6px -6px 12px rgba(255, 255, 255, 1);
+    }
+    .clay-img-wrapper {
+        border-radius: 24px;
+        background: white;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        aspect-ratio: 4/3;
+        box-shadow: var(--shadow-clay-pressed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .clay-img-wrapper img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: transform 0.4s ease;
+    }
+    .clay-card:hover .clay-img-wrapper img {
+        transform: scale(1.08); 
+    }
+    .clay-price { color: var(--clay-primary); font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.5rem; }
+    .clay-pill { background: #EFEBF5; color: var(--clay-muted); border-radius: 16px; padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 700; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05), inset -2px -2px 5px rgba(255,255,255,1); }
+    
+    /* Nút cho khách hàng trên trang chủ */
+    .clay-btn-detail { background: white; color: var(--clay-primary); box-shadow: 4px 4px 8px rgba(139, 92, 246, 0.15), -4px -4px 8px rgba(255,255,255,0.8); border-radius: 16px; padding: 0.5rem 1rem; font-weight: 700; font-size: 0.85rem; text-decoration: none; position: relative; z-index: 2; transition: all 0.2s; }
+    .clay-btn-detail:hover { background: var(--clay-primary); color: white; transform: translateY(-2px); }
+
+    .clay-btn-buy { background: white; color: #DB2777; box-shadow: 4px 4px 8px rgba(219, 39, 119, 0.15), -4px -4px 8px rgba(255,255,255,0.8); border-radius: 16px; padding: 0.5rem 1rem; font-weight: 700; font-size: 0.85rem; text-decoration: none; position: relative; z-index: 2; transition: all 0.2s; }
+    .clay-btn-buy:hover { background: #DB2777; color: white; transform: translateY(-2px); }
+</style>
+
+<div class="clay-hero">
+    <h1>Khám Phá Thế Giới Công Nghệ</h1>
+    <p>Trải nghiệm mua sắm thiết bị điện tử, laptop đỉnh cao với giao diện hoàn toàn mới tại Zuzong Store.</p>
+    <a asp-controller="SanPham" asp-action="Index" class="clay-btn-primary text-decoration-none px-5 py-3 fs-5">
+        Khám Phá Ngay
+    </a>
+</div>
+
+<div class="mb-5 pb-4">
+    <div class="section-title-wrapper">
+        <h2 class="section-title">Laptop Gaming Đỉnh Cao</h2>
+        <a asp-controller="SanPham" asp-action="Index" asp-route-maLoai="L01" class="view-all-link">
+            Xem tất cả Gaming <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        <div class="col">
+            <div class="clay-card position-relative group">
+                <a href="#" class="stretched-link"></a>
+                <div class="clay-img-wrapper"><img src="/images/laptops/legion_pro5_14650hx.jpg" alt="Legion"></div>
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">Lenovo Legion Pro 5 16IRX9</h3>
+                    <div class="clay-price mb-3">35.990.000 VNĐ</div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="clay-pill">RAM: 16GB DDR5 5600MHz</span>
+                        <span class="clay-pill">1TB SSD PCIe Gen4</span>
+                        <span class="clay-pill">Intel Core i7-14650HX</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: 15</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="clay-btn-detail">Chi tiết</a>
+                        <a href="#" class="clay-btn-buy">Mua</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="clay-card position-relative group">
+                <a href="#" class="stretched-link"></a>
+                <div class="clay-img-wrapper"><img src="/images/laptops/rog_strix_g16.jpg" alt="ROG"></div>
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">ASUS ROG Strix G16</h3>
+                    <div class="clay-price mb-3">42.500.000 VNĐ</div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="clay-pill">RAM: 32GB DDR5 4800MHz</span>
+                        <span class="clay-pill">1TB SSD NVMe</span>
+                        <span class="clay-pill">Intel Core i9-13980HX</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: 8</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="clay-btn-detail">Chi tiết</a>
+                        <a href="#" class="clay-btn-buy">Mua</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col">
+            <div class="clay-card position-relative group">
+                <a href="#" class="stretched-link"></a>
+                <div class="clay-img-wrapper"><img src="/images/laptops/nitro_16.jpg" alt="Nitro"></div>
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">Acer Nitro 16 Phoenix</h3>
+                    <div class="clay-price mb-3">28.500.000 VNĐ</div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="clay-pill">RAM: 16GB DDR5 5600MHz</span>
+                        <span class="clay-pill">512GB SSD NVMe</span>
+                        <span class="clay-pill">AMD Ryzen 7 7840HS</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: 25</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="clay-btn-detail">Chi tiết</a>
+                        <a href="#" class="clay-btn-buy">Mua</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-5 pb-4">
+    <div class="section-title-wrapper">
+        <h2 class="section-title">Sang Trọng & Văn Phòng</h2>
+        <a asp-controller="SanPham" asp-action="Index" asp-route-maLoai="L02" class="view-all-link">
+            Xem tất cả Văn phòng <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        <div class="col">
+            <div class="clay-card position-relative group">
+                <a href="#" class="stretched-link"></a>
+                <div class="clay-img-wrapper"><img src="/images/laptops/macbook_air_m3.jpg" alt="MacBook"></div>
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">MacBook Air 13 inch M3</h3>
+                    <div class="clay-price mb-3">27.990.000 VNĐ</div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="clay-pill">RAM: 8GB Unified</span>
+                        <span class="clay-pill">256GB SSD</span>
+                        <span class="clay-pill">Apple M3 8-core</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: 30</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="clay-btn-detail">Chi tiết</a>
+                        <a href="#" class="clay-btn-buy">Mua</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="clay-card position-relative group">
+                <a href="#" class="stretched-link"></a>
+                <div class="clay-img-wrapper"><img src="/images/laptops/thinkpad_x1.jpg" alt="ThinkPad"></div>
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">Lenovo ThinkPad X1 Carbon Gen 11</h3>
+                    <div class="clay-price mb-3">45.000.000 VNĐ</div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="clay-pill">RAM: 16GB LPDDR5</span>
+                        <span class="clay-pill">512GB SSD PCIe</span>
+                        <span class="clay-pill">Intel Core i7-1355U</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: 5</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="clay-btn-detail">Chi tiết</a>
+                        <a href="#" class="clay-btn-buy">Mua</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="clay-card position-relative group">
+                <a href="#" class="stretched-link"></a>
+                <div class="clay-img-wrapper"><img src="/images/laptops/zenbook_14_oled.jpg" alt="Zenbook"></div>
+                <div class="flex-grow-1">
+                    <h3 class="fs-5 fw-bold mb-2 text-dark" style="font-family: 'Nunito', sans-serif;">ASUS Zenbook 14 OLED</h3>
+                    <div class="clay-price mb-3">25.990.000 VNĐ</div>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="clay-pill">RAM: 16GB LPDDR5x</span>
+                        <span class="clay-pill">512GB SSD PCIe 4.0</span>
+                        <span class="clay-pill">Intel Core Ultra 5 125H</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-light">
+                    <span class="text-muted small fw-bold">Kho: 20</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="clay-btn-detail">Chi tiết</a>
+                        <a href="#" class="clay-btn-buy">Mua</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
